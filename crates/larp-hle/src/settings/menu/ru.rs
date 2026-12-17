@@ -652,7 +652,28 @@ fn translate(s: &str) -> &str {
         "1:1 native mouse sensitivity (rad/count). Hotkeys: [ / ] adjust live." => {
             "Чувствительность мыши 1:1 (радиан на отсчёт). Меняется клавишами [ и ]."
         }
-        "Stick sensitivity" => "Чувствительность стика",
+        "Mouse stick sensitivity" => "Чувствительность стика мыши",
+        "Left stick sensitivity" => "Чувствительность левого стика",
+        "Right stick sensitivity" => "Чувствительность правого стика",
+        "Left stick curve" => "Кривая отклика левого стика",
+        "Right stick curve" => "Кривая отклика правого стика",
+        "linear" => "линейная",
+        "quadratic" => "квадратичная",
+        "Controller only. Below 100%, a full push reduces movement and steering." => {
+            "Только для геймпада. При значении ниже 100% даже полное отклонение стика ограничивает скорость движения и поворот руля."
+        }
+        "Controller only. Below 100%, a full push turns the camera more slowly." => {
+            "Только для геймпада. При значении ниже 100% камера поворачивается медленнее даже при полном отклонении стика."
+        }
+        "Controller only. Quadratic softens small moves and keeps the full push." => {
+            "Только для геймпада. Квадратичная кривая смягчает отклик при малых движениях и сохраняет максимум при полном отклонении."
+        }
+        "Saved to settings.ini. Applies during gameplay. Menus always use the original stick response." => {
+            "Сохраняется в settings.ini. Действует в игре. В меню сохраняется исходный отклик стиков."
+        }
+        "Stick response inactive on this build. Your choices are saved." => {
+            "В этой сборке настройка отклика стиков недоступна. Настройки сохранены."
+        }
         "Mouse-to-right-stick speed (used on weapon wheel and Alt RightStickMouse)." => {
             "Скорость эмуляции правого стика мышью в колесе оружия и при удержании Alt (RightStickMouse)."
         }
@@ -688,7 +709,7 @@ fn translate(s: &str) -> &str {
         "On-screen icon style: auto (PC key caps with bindings.ini), keys, xbox, or playstation." => {
             "Авто - клавиши ПК при наличии bindings.ini. Также можно выбрать клавиши, Xbox или PlayStation."
         }
-        "Reset controls to defaults" => "Сбросить управление",
+        "Reset Mouse & Keyboard" => "Сбросить мышь и клавиатуру",
         "press Enter" => "Нажмите Enter",
         "Restore all default Mouse & Keyboard settings and bindings in bindings.ini." => {
             "Восстановить стандартные настройки мыши и клавиатуры и назначения клавиш в bindings.ini."
@@ -717,8 +738,8 @@ fn translate(s: &str) -> &str {
         "Read by the title; their effect on this host is not known." => {
             "Игра читает эти настройки. Их влияние на этом ПК неизвестно."
         }
-        "Live Mouse & Keyboard (set in-game Controls preset to Classic)." => {
-            "Мышь и клавиатура. В игре выберите классическое управление."
+        "Controller and Mouse & Keyboard (use Classic for mouse input)." => {
+            "Геймпад и клавиатура. Для мыши выберите классический режим."
         }
         "Press any keyboard key or Mouse1..Mouse5 to bind. Esc cancels; Delete clears." => {
             "Нажмите клавишу или кнопку мыши 1-5. Esc - отменить, Delete - убрать назначение."

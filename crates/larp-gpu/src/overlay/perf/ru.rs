@@ -28,7 +28,7 @@ fn localize(text: &mut String) {
         "DXGI budget" => "Лимит DXGI",
         "shared" => "Общая",
         "pipelines" => "Конвейеры",
-        "compiling" => "Сборка",
+        "in progress" => "Сборка",
         "streamed textures" => "Потоковые текстуры",
         "texture objects" => "Объекты текстур",
         "title memory copies" => "Копии памяти игры",
@@ -70,15 +70,18 @@ fn localize(text: &mut String) {
         "Reflex 2 ready" => "Reflex 2 готов",
         _ => {
             if let Some(n) = text
-                .strip_prefix("shaders ")
-                .and_then(|v| v.strip_suffix(" left"))
+                .strip_suffix(" pipelines left")
             {
-                *text = format!("Шейдеров ещё: {n}");
+                *text = format!("Конвейеров ещё: {n}");
             } else if let Some((now, queue)) = text
                 .strip_suffix(" queued")
                 .and_then(|v| v.split_once(" now, "))
             {
                 *text = format!("{now}, в очереди {queue}");
+            } else if let Some(pair) = text.strip_suffix(" queued").filter(|v| v.contains(" + ")) {
+                *text = format!("{pair} в очереди");
+            } else if let Some(n) = text.strip_suffix(" left").filter(|v| !v.contains(' ')) {
+                *text = format!("Осталось: {n}");
             } else if let Some(n) = text.strip_prefix("FPS cap ") {
                 *text = format!("{n} FPS");
             } else if text.contains(' ') {
@@ -119,10 +122,12 @@ mod tests {
             ("1% low", " 56 fps   17.9 ms"),
             ("0.1% low", " 53 fps   18.9 ms"),
             ("longest", " 53 fps   18.9 ms"),
-            ("Limiter", "shaders 99999 left"),
+            ("Limiter", "99999 pipelines left"),
             ("Limiter", "shared 999.9 GB left"),
             ("VRAM", "used 10.0  target 10.7 GB"),
-            ("compiling", "8 now, 98760 queued"),
+            ("in progress", "8 now, 98760 queued"),
+            ("in progress", "2 + 123454 queued"),
+            ("in progress", "999M+ left"),
             ("texture objects", "9999 MB"),
         ] {
             let mut panel = Panel {
