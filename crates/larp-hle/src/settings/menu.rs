@@ -6,6 +6,7 @@
 //! can delay handoff only briefly. Drawn by `larp_gpu::overlay`.
 
 mod fov;
+mod feedback;
 
 use std::time::{Duration, Instant};
 
@@ -1068,7 +1069,7 @@ fn show_controls(s: &State) {
             None => tr("vmenu.controls.inactive").to_owned(),
         }
     });
-    let status = ru::display(status);
+    let status = feedback::display(status);
     let max_status = (COLUMNS - 2) as usize;
     let status = if larp_core::i18n::display_width(&status) > max_status {
         let mut tail = String::new();
@@ -1213,7 +1214,7 @@ fn show(s: &mut State) {
     for line in effect.into_iter().take(EFFECT_ROWS) {
         rows.push(row(Band::Plain, vec![span(1, line, effect_tone)]));
     }
-    let line = ru::display(s.menu.note.clone().unwrap_or(state_line));
+    let line = feedback::display(s.menu.note.clone().unwrap_or(state_line));
     rows.push(row(Band::Plain, vec![span(1, line, Tone::Later)]));
     if s.menu.note.is_none() && s.manager.is_none() && selected.is_some_and(|o| o.def.target.in_block()) {
         let last = rows.len() - 1;

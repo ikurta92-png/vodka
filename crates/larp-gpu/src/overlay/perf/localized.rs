@@ -45,12 +45,44 @@ pub(super) fn translate(panel: &mut Panel) {
                 "turn off Neural Rendering" => "tip.nr",
                 "enable Frame Gen" | "Frame Gen; graphics won't help" => "tip.fg",
                 "lower DLSS or resolution" => "tip.res",
-                "off NR or lower Texture detail" | "lower Texture detail or off RR" | "lower Texture detail or DLSS" => "tip.textures",
+                "off NR or lower Texture detail"
+                | "lower Texture detail or off RR"
+                | "lower Texture detail or DLSS" => "tip.textures",
                 "VRAM full" => "notice.vram",
+                "DXGI budget" => "live.budget",
+                "input age" => "live.input",
+                "warp gpu" => "live.gpu",
+                "FG unsupported" => "live.fg",
+                "field refused" => "live.refused",
+                "off: stretched" => "live.stretch",
+                "calibrating mouse" => "live.mouse",
                 _ => "",
             };
             let mut value = if !key.is_empty() {
                 text(key).to_owned()
+            } else if let Some(v) = span.text.strip_prefix("used ") {
+                if let Some((used, target)) = v.split_once("  target ") {
+                    let long = format!("{used}  {} {target}", text("live.target"));
+                    if display_width(&long) <= 25 {
+                        long
+                    } else {
+                        format!("{used} / {target}")
+                    }
+                } else {
+                    v.to_owned()
+                }
+            } else if span.text == "frame warp" {
+                "Frame Warp".into()
+            } else if span.text == "no latewarp DLL" {
+                format!("DLL: {}", text("menu.choice.off"))
+            } else if span.text == "NGX failed" {
+                format!("NGX: {}", text("live.error"))
+            } else if span.text == "off with FG (env)" {
+                format!("FG: {} (env)", text("menu.choice.off"))
+            } else if span.text == "Reflex 2 ready" {
+                format!("Reflex 2: {}", text("live.ready"))
+            } else if let Some(v) = span.text.strip_suffix(" deg") {
+                format!("{v}°")
             } else if let Some(n) = span.text.strip_suffix(" pipelines left") {
                 format!("{}: {n}", text("hud.pipes"))
             } else if let Some(n) = span.text.strip_prefix("FPS cap ") {
@@ -59,14 +91,22 @@ pub(super) fn translate(panel: &mut Panel) {
                 format!("{} GB", n.replace("shared ", "GPU "))
             } else if let Some(n) = span.text.strip_suffix(" busy") {
                 n.to_owned()
-            } else if let Some((now, queued)) = span.text.strip_suffix(" queued").and_then(|v| v.split_once(" now, ")) {
+            } else if let Some((now, queued)) = span
+                .text
+                .strip_suffix(" queued")
+                .and_then(|v| v.split_once(" now, "))
+            {
                 let detail = larp_core::i18n::format("perf.compiling_detail", &[&now, &queued]);
                 if display_width(&detail) + display_width(text("perf.compiling")) + 1 <= end {
                     detail
                 } else {
                     format!("{now} + {queued}")
                 }
-            } else if let Some(pair) = span.text.strip_suffix(" queued").filter(|p| p.contains(" + ")) {
+            } else if let Some(pair) = span
+                .text
+                .strip_suffix(" queued")
+                .filter(|p| p.contains(" + "))
+            {
                 pair.to_owned()
             } else if let Some(n) = span.text.strip_suffix(" left").filter(|p| !p.contains(' ')) {
                 n.to_owned()
@@ -79,8 +119,12 @@ pub(super) fn translate(panel: &mut Panel) {
             }
             let width = end.saturating_sub(span.column as usize);
             if display_width(&value) > width {
-                while display_width(&value) >= width && !value.is_empty() { value.pop(); }
-                if width > 0 { value.push('…'); }
+                while display_width(&value) >= width && !value.is_empty() {
+                    value.pop();
+                }
+                if width > 0 {
+                    value.push('…');
+                }
             }
             span.text = value;
             end = (span.column as usize).saturating_sub(1);

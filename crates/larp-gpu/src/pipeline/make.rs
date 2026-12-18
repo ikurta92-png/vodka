@@ -2577,6 +2577,12 @@ fn localized_progress(text: ProgressText, made: u64, of: u64, pressure: Option<P
                 super::MemoryLimit::Ram => "Мало свободной ОЗУ",
             };
             format!("{reason}. Потоков: до {slots}")
+        } else if larp_core::i18n::language() != "en" {
+            let key = match resource {
+                super::MemoryLimit::Commit => "live.commit",
+                super::MemoryLimit::Ram => "live.ram",
+            };
+            larp_core::i18n::format(key, &[&slots])
         } else {
             let resource = match resource {
                 super::MemoryLimit::Commit => "Windows commit",
