@@ -114,34 +114,7 @@ pub(crate) const NARROW_W: usize = 2 * WIDTH;
 /// Wide (CJK / fullwidth) glyph width inside two 12px cells (`24px` total, `22px` glyph + `1px` side margin).
 pub(crate) const WIDE_W: usize = 22;
 
-/// Number of overlay grid columns occupied by `c`: 2 for CJK / fullwidth
-/// characters, 1 for ASCII and other narrow characters.
-pub(crate) fn char_columns(c: char) -> usize {
-    let u = c as u32;
-    let wide = matches!(
-        u,
-        0x1100..=0x115F
-            | 0x2E80..=0x303E
-            | 0x3041..=0x33FF
-            | 0x3400..=0x4DBF
-            | 0x4E00..=0x9FFF
-            | 0xA000..=0xA4CF
-            | 0xAC00..=0xD7A3
-            | 0xF900..=0xFAFF
-            | 0xFE10..=0xFE19
-            | 0xFE30..=0xFE6F
-            | 0xFF01..=0xFF60
-            | 0xFFE0..=0xFFE6
-            | 0x20000..=0x2FFFD
-            | 0x30000..=0x3FFFD
-    );
-    if wide { 2 } else { 1 }
-}
-
-/// Display width of `text` in overlay grid columns.
-pub(crate) fn display_width(text: &str) -> usize {
-    text.chars().map(char_columns).sum()
-}
+use super::char_width;
 
 /// Rasterized grayscale coverage (`0..=255`) for one glyph.
 pub(crate) struct Glyph {
@@ -254,7 +227,7 @@ fn rasterize_gdi(c: char) -> Option<Glyph> {
     };
     use windows::core::w;
 
-    let width = if char_columns(c) == 2 { WIDE_W } else { NARROW_W };
+    let width = if char_width(c) == 2 { WIDE_W } else { NARROW_W };
     let height = GLYPH_H;
 
     // SAFETY: Win32 GDI calls on a private memory DC and DIB section; every
@@ -286,7 +259,7 @@ fn rasterize_gdi(c: char) -> Option<Glyph> {
         let old_bmp = SelectObject(hdc, hbmp.into());
         // CJK / fullwidth from Microsoft YaHei UI; Latin accents, Greek and
         // other fallback characters from Segoe UI.
-        let face = if char_columns(c) == 2 {
+        let face = if char_width(c) == 2 {
             w!("Microsoft YaHei UI")
         } else {
             w!("Segoe UI")
@@ -374,7 +347,7 @@ fn overlay_bitmap(c: char) -> Option<Glyph> {
     let code = u16::try_from(c as u32).ok()?;
     let (records, _) = include_bytes!("overlay-cjk.bin").as_chunks::<34>();
     let index = records.binary_search_by_key(&code, |r| u16::from_be_bytes([r[0], r[1]])).ok()?;
-    let (width, pixels) = if char_columns(c) == 2 { (WIDE_W, 16) } else { (NARROW_W, 8) };
+    let (width, pixels) = if char_width(c) == 2 { (WIDE_W, 16) } else { (NARROW_W, 8) };
     let mut alpha = vec![0; width * GLYPH_H];
     for (y, row) in records[index][2..].chunks_exact(2).enumerate() {
         let bits = u16::from_be_bytes([row[0], row[1]]);
@@ -450,9 +423,9 @@ mod tests {
 
     #[test]
     fn cjk_glyphs_are_wide() {
-        assert_eq!(char_columns('A'), 1);
-        assert_eq!(char_columns('设'), 2);
-        assert_eq!(display_width("设置 Settings"), 4 + 1 + 8);
+        assert_eq!(char_width('A'), 1);
+        assert_eq!(char_width('设'), 2);
+        assert_eq!(super::super::display_width("设置 Settings"), 4 + 1 + 8);
         let g = glyph('设');
         assert_eq!(g.width, WIDE_W);
         assert_eq!(g.height, GLYPH_H);
